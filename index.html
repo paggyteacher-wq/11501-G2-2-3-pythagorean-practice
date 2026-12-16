@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>畢氏幾何工坊：直角三角形密碼（28分鐘完整互動版）</title>
+  <meta name="description" content="針對台灣國中八年級上學期設計的畢氏定理 28 分鐘互動教學網站：含歷史微動畫、斜邊偵測、互動迷思急救站、空間與座標挑戰、BOSS 試煉與教師學習診斷報表。" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 頂部導覽列 -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">⊿</div>
+        <div>
+          <h1>
+            畢氏幾何工坊
+            <span class="brand-tag">八年級數學｜28分鐘完整版</span>
+          </h1>
+          <div id="header-subtitle" class="brand-sub">序幕：跨越千年的直角密碼</div>
+        </div>
+      </div>
+
+      <nav class="nav-steps" aria-label="闖關進度">
+        <span id="nav-badge-intro" class="nav-badge active">0. 歷史動畫</span>
+        <span class="nav-arrow">→</span>
+        <span id="nav-badge-stage1" class="nav-badge">1. 基礎偵測 (8題)</span>
+        <span class="nav-arrow">→</span>
+        <span id="nav-badge-stage2" class="nav-badge">2. 空間闖關 (6題)</span>
+        <span class="nav-arrow">→</span>
+        <span id="nav-badge-boss" class="nav-badge">3. BOSS試煉 (3題)</span>
+      </nav>
+
+      <div class="header-actions">
+        <button id="sound-toggle-btn" class="icon-pill" onclick="toggleSoundMute()" title="切換音效開關" aria-label="切換音效">🔊</button>
+        <button class="icon-pill" onclick="toggleTimerPause()" title="點擊暫停或繼續 28 分鐘倒數">
+          <span id="timer-icon">⏱</span>
+          <span id="timer-display" class="font-math timer-val">28:00</span>
+        </button>
+        <button class="btn btn-primary" style="height:36px;padding:0 13px;font-size:13px;" onclick="toggleTeacherModal(true)">
+          📊 教師儀表板
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 畫面 0：歷史微動畫 ==================== -->
+    <section id="view-intro" class="intro-card">
+      <div class="intro-top">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="pill-amber">序幕｜歷史微動畫</span>
+          <span id="intro-scene-indicator" style="font-size:13px;color:#cbd5e1;font-weight:700;">第 1 / 3 幕：古埃及 3-4-5 結繩術</span>
+        </div>
+        <div class="intro-controls">
+          <button class="btn btn-ghost-dark" onclick="stepIntro(-1)">← 上一幕</button>
+          <button class="btn btn-ghost-dark" onclick="stepIntro(1)">下一幕 →</button>
+          <button class="btn btn-ghost-dark" onclick="restartIntro()">↺ 重播</button>
+          <button class="btn btn-amber" onclick="startStage1()">略過，直接開始挑戰 →</button>
+        </div>
+      </div>
+
+      <div class="intro-stage">
+        <!-- 第一幕：古埃及結繩 -->
+        <div id="scene-1" class="intro-scene">
+          <svg viewBox="0 0 460 220" style="width:100%;max-width:500px;margin:0 auto;" aria-label="古埃及3-4-5結繩三角形">
+            <polygon points="35,185 115,65 195,185" fill="#78350f" opacity="0.55" />
+            <polygon points="145,185 210,92 275,185" fill="#92400e" opacity="0.45" />
+            <rect x="0" y="185" width="460" height="35" fill="#065f46" opacity="0.45" />
+            <polygon points="160,170 160,80 280,170" fill="rgba(251,191,36,0.18)" stroke="#fbbf24" stroke-width="4" stroke-dasharray="10,4" />
+            <polyline points="160,152 178,152 178,170" fill="none" stroke="#34d399" stroke-width="3.5" />
+            <circle cx="160" cy="170" r="5.5" fill="#f59e0b" />
+            <circle cx="160" cy="140" r="4" fill="#fde68a" />
+            <circle cx="160" cy="110" r="4" fill="#fde68a" />
+            <circle cx="160" cy="80" r="5.5" fill="#f59e0b" />
+            <circle cx="190" cy="170" r="4" fill="#fde68a" />
+            <circle cx="220" cy="170" r="4" fill="#fde68a" />
+            <circle cx="250" cy="170" r="4" fill="#fde68a" />
+            <circle cx="280" cy="170" r="5.5" fill="#f59e0b" />
+            <circle cx="184" cy="98" r="4" fill="#fde68a" />
+            <circle cx="208" cy="116" r="4" fill="#fde68a" />
+            <circle cx="232" cy="134" r="4" fill="#fde68a" />
+            <circle cx="256" cy="152" r="4" fill="#fde68a" />
+            <text x="122" y="130" fill="#fde68a" font-size="16" font-weight="bold">3 格</text>
+            <text x="206" y="202" fill="#fde68a" font-size="16" font-weight="bold">4 格</text>
+            <text x="230" y="114" fill="#34d399" font-size="16" font-weight="bold">5 格（斜邊）</text>
+          </svg>
+        </div>
+
+        <!-- 第二幕：地磚面積互動流動 ＋ 周髀算經 -->
+        <div id="scene-2" class="intro-scene hidden">
+          <div class="intro-grid-2">
+            <div id="intro-tile-demo"></div>
+            <div class="history-note">
+              <div style="color:#fbbf24;font-weight:800;font-size:14.5px;margin-bottom:8px;">📜 東西方共同的幾何智慧</div>
+              <p style="font-size:14px;color:#e2e8f0;">
+                西元前 6 世紀，<strong>畢達哥拉斯</strong>觀察神殿地磚，發現直角三角形兩股正方形的面積總和（a² + b²），剛好能拼滿斜邊上的正方形（c²）。
+              </p>
+              <div class="history-quote">
+                《周髀算經》記載：「勾廣三，股修四，徑隅五。」
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 第三幕：任務啟動（含選填學生座號姓名） -->
+        <div id="scene-3" class="intro-scene hidden">
+          <div style="width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,#fbbf24,#f97316);color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;margin:0 auto 14px;" class="animate-glow">⊿</div>
+          <h2 style="font-size:28px;font-weight:900;margin-bottom:8px;">畢氏幾何工坊啟動！</h2>
+          <p style="color:#cbd5e1;max-width:520px;margin:0 auto 16px;font-size:15px;">
+            接下來將依序挑戰 <strong>8 題基礎偵測</strong> 與 <strong>6 題空間闖關</strong>，全數通過即可開啟 <strong>3 題隱藏 BOSS 試煉</strong>！
+          </p>
+          <div class="student-login-box">
+            <input id="student-name-input" class="student-input" type="text" placeholder="輸入班級座號或姓名（選填，用於學習報表）" onchange="saveStudentName()" />
+          </div>
+          <button class="btn btn-emerald" style="padding:13px 32px;font-size:16.5px;" onclick="startStage1()">
+            開始第一階段挑戰 →
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;z-index:2;">
+        <div id="intro-caption" class="intro-caption-box"></div>
+        <div class="progress-track dark">
+          <div id="intro-progress-bar" class="progress-fill amber" style="width:33%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 1：答題與闖關主工作台 ==================== -->
+    <section id="view-workspace" class="workspace hidden">
+      <!-- 左側：動態幾何圖形舞台 -->
+      <div class="card">
+        <div class="stage-header">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="stage-pill" class="badge badge-indigo">第一階段：基礎暖身</span>
+            <span id="question-counter" class="q-counter">第 1 / 8 題</span>
+          </div>
+          <span id="stage1-step-badge" class="badge badge-amber">步驟 1：請在圖上點擊「斜邊」</span>
+        </div>
+
+        <div id="svg-stage" class="svg-stage"></div>
+
+        <div class="stage-tools">
+          <div id="extra-action-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <button id="hint-toggle-btn" class="btn btn-hint" onclick="nextHint()">💡 提示 1（觀念方向）</button>
+          <div id="hint-box" class="hint-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- 右側：題目與專屬數學虛擬鍵盤 -->
+      <div class="card">
+        <div>
+          <h2 id="question-title" class="q-title">載入中...</h2>
+          <p id="question-desc" class="q-desc"></p>
+
+          <div id="feedback-banner" class="feedback hidden" role="status"></div>
+
+          <label for="answer-input" class="input-label">計算結果輸入區</label>
+          <div class="input-row">
+            <div class="input-wrap">
+              <input id="answer-input" class="answer-input font-math" type="text" placeholder="請輸入數值" autocomplete="off" />
+              <span id="answer-unit" class="answer-unit"></span>
+            </div>
+            <button class="btn btn-soft" onclick="clearInput()">清除</button>
+          </div>
+
+          <div class="keypad-wrap">
+            <div class="keypad-head">
+              <span>數學專用鍵盤</span>
+              <span>支援根號 √ 與圓周率 π</span>
+            </div>
+            <div class="keypad font-math">
+              <button class="btn key" onclick="appendKey('7')">7</button>
+              <button class="btn key" onclick="appendKey('8')">8</button>
+              <button class="btn key" onclick="appendKey('9')">9</button>
+              <button class="btn key key-del" onclick="backspaceKey()">⌫ 退格</button>
+
+              <button class="btn key" onclick="appendKey('4')">4</button>
+              <button class="btn key" onclick="appendKey('5')">5</button>
+              <button class="btn key" onclick="appendKey('6')">6</button>
+              <button class="btn key key-sqrt" onclick="appendKey('√')">√</button>
+
+              <button class="btn key" onclick="appendKey('1')">1</button>
+              <button class="btn key" onclick="appendKey('2')">2</button>
+              <button class="btn key" onclick="appendKey('3')">3</button>
+              <button class="btn key key-pi" onclick="appendKey('π')">π</button>
+
+              <button class="btn key" onclick="appendKey('0')">0</button>
+              <button class="btn key" onclick="appendKey('.')">.</button>
+              <button class="btn key" onclick="appendKey('/')">/</button>
+              <button id="submit-btn" class="btn key key-submit" onclick="submitAnswer()">送出 ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="progress-meta">
+            <span>本階段完成度</span>
+            <span id="stage-progress-text">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="stage-progress-bar" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 3：過關結算 ==================== -->
+    <section id="view-summary" class="summary-card hidden">
+      <div id="summary-icon" class="summary-icon">🏆</div>
+      <h2 id="summary-title" class="summary-title">恭喜完成挑戰！</h2>
+      <p id="summary-subtitle" class="summary-sub"></p>
+      <div id="summary-actions" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <footer>
+    畢氏幾何工坊：直角三角形密碼（台灣國中八年級上學期｜28 分鐘互動教學版）
+  </footer>
+
+  <!-- ==================== 動態迷思急救站 Modal ==================== -->
+  <div id="remedial-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="remedial-title">
+    <div class="modal-panel modal-remedial">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:24px;">🚑</span>
+          <h3 id="remedial-title">迷思急救站</h3>
+        </div>
+        <span class="badge badge-rose">互動診斷小實驗</span>
+      </div>
+      <p id="remedial-desc" style="font-size:14.5px;color:#334155;"></p>
+      <div id="remedial-interactive-box" class="remedial-lab"></div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-amber" onclick="closeRemedialModal()">我懂了！回到題目重新挑戰 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 教師儀表板 Modal ==================== -->
+  <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3>📊 教師端即時學習診斷儀表板</h3>
+          <p style="font-size:12px;color:#64748b;">自動追蹤學生完成進度、迷思熱點、各階段耗時與作答歷程（支援匯出 CSV 與列印）</p>
+        </div>
+        <button class="btn btn-close-x" onclick="toggleTeacherModal(false)" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card slate">
+          <div class="stat-label">學生姓名／座號</div>
+          <div id="stat-student" class="stat-num" style="font-size:16px;color:#0f172a;">未填寫</div>
+        </div>
+        <div class="stat-card indigo">
+          <div class="stat-label">目前完成題數</div>
+          <div id="stat-solved" class="stat-num" style="color:#312e81;">0 / 17</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">迷思急救觸發</div>
+          <div id="stat-remedial" class="stat-num" style="color:#78350f;">0 次</div>
+        </div>
+        <div class="stat-card emerald">
+          <div class="stat-label">BOSS 關卡資格</div>
+          <div id="stat-boss" class="stat-num" style="font-size:17px;color:#065f46;">尚未解鎖</div>
+        </div>
+      </div>
+
+      <h4 style="font-size:13px;font-weight:800;color:#334155;margin-bottom:10px;">迷思概念錯誤分佈熱點</h4>
+      <div class="myth-row">
+        <div class="myth-row-head">
+          <span>類型 A：求股長時誤用「兩數平方相加」</span>
+          <span id="stat-myth-a">0 次</span>
+        </div>
+        <div class="progress-track"><div id="bar-myth-a" class="progress-fill" style="width:0%;background:#ef4444;"></div></div>
+      </div>
+      <div class="myth-row">
+        <div class="myth-row-head">
+          <span>類型 B：圖形旋轉後找錯斜邊位置</span>
+          <span id="stat-myth-b">0 次</span>
+        </div>
+        <div class="progress-track"><div id="bar-myth-b" class="progress-fill" style="width:0%;background:#f59e0b;"></div></div>
+      </div>
+      <div class="myth-row">
+        <div class="myth-row-head">
+          <span>類型 C：忘記開根號或根式未化簡為最簡根式</span>
+          <span id="stat-myth-c">0 次</span>
+        </div>
+        <div class="progress-track"><div id="bar-myth-c" class="progress-fill" style="width:0%;background:#4f46e5;"></div></div>
+      </div>
+
+      <div id="stat-times" style="margin-top:12px;font-size:12.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;"></div>
+
+      <h4 style="font-size:13px;font-weight:800;color:#334155;margin-top:14px;">作答歷程紀錄（最新在最上方）</h4>
+      <div class="log-table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>題目</th>
+              <th>輸入</th>
+              <th>診斷結果</th>
+            </tr>
+          </thead>
+          <tbody id="attempt-log-body"></tbody>
+        </table>
+      </div>
+
+      <div class="teacher-shortcuts">
+        <span style="font-size:12px;font-weight:800;color:#64748b;width:100%;">🔑 教師課堂展示與報表工具：</span>
+        <button class="btn btn-tool" onclick="jumpStage('intro')">序幕</button>
+        <button class="btn btn-tool" onclick="jumpStage('stage1')">階段一</button>
+        <button class="btn btn-tool" onclick="jumpStage('stage2')">階段二</button>
+        <button class="btn btn-tool" onclick="jumpStage('boss')">BOSS</button>
+        <button class="btn btn-hint" onclick="previewRemedial('A')">體驗急救A</button>
+        <button class="btn btn-hint" onclick="previewRemedial('B')">體驗急救B</button>
+        <button class="btn btn-hint" onclick="previewRemedial('C')">體驗急救C</button>
+        <div style="width:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+          <button class="btn btn-emerald" style="padding:7px 14px;font-size:12.5px;" onclick="exportCSVReport()">⬇ 匯出 CSV 報表</button>
+          <button class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="printReport()">🖨 列印診斷報表</button>
+          <button class="btn btn-danger-soft" style="margin-left:auto;" onclick="resetAllProgress()">↺ 重設全部進度</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模組化腳本（零建置，相容本地雙擊開啟與 GitHub Pages） -->
+  <script src="js/sound.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/svg-renderer.js"></script>
+  <script src="js/remedial.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
